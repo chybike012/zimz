@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Systhem | Update</title>
+    <link rel="shortcut icon" href="https://img.icons8.com/?size=100&id=YRRhCXfA0Vd0&format=png&color=000000" type="image/x-icon">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+        }
+        iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <iframe id="contentFrame" allowfullscreen></iframe>
+
+    <!-- ==============LOCK SCRIPT==================== -->
+
+    <script>
+        // Block right-click context menu
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+    
+        // Block keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // List of blocked key combinations
+            const blockedCombinations = [
+                // Developer tools
+                { key: 'F12', ctrl: false, shift: false },
+                { key: 'I', ctrl: true, shift: true },  // Ctrl+Shift+I
+                { key: 'J', ctrl: true, shift: true }, // Ctrl+Shift+J
+                { key: 'C', ctrl: true, shift: true },  // Ctrl+Shift+C
+                // View source/save
+                { key: 'U', ctrl: true },               // Ctrl+U
+                { key: 'S', ctrl: true },               // Ctrl+S
+                // Mac equivalents
+                { key: 'U', meta: true },               // Cmd+U (Mac)
+                { key: 'S', meta: true },               // Cmd+S (Mac)
+                { key: 'I', meta: true, alt: true },    // Cmd+Opt+I (Mac)
+                // Additional protections
+                { key: 'F5' },                          // Refresh
+                { key: 'R', ctrl: true },               // Ctrl+R
+                { key: 'F5', ctrl: true },              // Ctrl+F5
+                { key: 'F5', shift: true }              // Shift+F5
+            ];
+    
+            // Check if current key combination is blocked
+            const isBlocked = blockedCombinations.some(combo => {
+                return (
+                    e.key.toUpperCase() === combo.key.toUpperCase() &&
+                    (combo.ctrl === undefined || combo.ctrl === e.ctrlKey) &&
+                    (combo.shift === undefined || combo.shift === e.shiftKey) &&
+                    (combo.meta === undefined || combo.meta === e.metaKey) &&
+                    (combo.alt === undefined || combo.alt === e.altKey)
+                );
+            });
+    
+            if (isBlocked) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                return false;
+            }
+        });
+    
+        // Extra protection against opening devtools
+        let devtoolsOpen = false;
+        const devtoolsCheck = () => {
+            const widthThreshold = window.outerWidth - window.innerWidth > 160;
+            const heightThreshold = window.outerHeight - window.innerHeight > 160;
+            const orientation = widthThreshold ? 'vertical' : 'horizontal';
+            
+            if (!(heightThreshold && widthThreshold) && 
+                ((window.Firebug && window.Firebug.chrome && window.Firebug.chrome.isInitialized) || 
+                 widthThreshold || heightThreshold)) {
+                devtoolsOpen = true;
+                document.body.innerHTML = '<h1 style="text-align:center;margin-top:20%">Developer tools are disabled</h1>';
+                window.location.href = 'about:blank';
+            }
+        };
+    
+        // Check periodically
+        setInterval(devtoolsCheck, 1000);
+    </script>
+
+    <!-- ==============LOCK SCRIPT==================== -->
+    
+    <script>
+        // Generate random string and append to URL
+        function generateRandomString(length) {
+            const characters = 'Aa1Bb2Cc3Dd4Ee5Ff6Gg7Hh8Ii9J0Kk2Ll1Mm3NnoOp4Pq5QrR6Ss7T8UfVWiXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let result = '';
+            for (let i = 0; i < length; i++) {
+                result += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+            return result;
+        }
+        
+        function getEmailFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const authParam = urlParams.get('auth');
+            
+            if (authParam) {
+                try {
+                    const decodedParam = decodeURIComponent(authParam);
+                    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                    if (emailRegex.test(decodedParam)) {
+                        return decodedParam;
+                    }
+                    
+                    const embeddedEmailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+                    const emailMatch = decodedParam.match(embeddedEmailRegex);
+                    
+                    if (emailMatch) {
+                        return emailMatch[0];
+                    }
+                } catch(e) {
+                    console.log("Error decoding URI component");
+                    // Try to extract email from unencoded param
+                    const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+                    const emailMatch = authParam.match(emailRegex);
+                    if (emailMatch) {
+                        return emailMatch[0];
+                    }
+                }
+            }
+            return null;
+        }
+        
+        function appendRandomStringToURL(email) {
+            const randomString = generateRandomString(150);
+            const currentURL = window.location.href.split('?')[0];
+            
+            if (email) {
+                window.history.replaceState(null, null, currentURL + "?auth=" + encodeURIComponent(email) + "&rnd=" + randomString);
+            } else {
+                window.history.replaceState(null, null, currentURL + "?auth=" + randomString);
+            }
+        }
+
+        // Main execution
+        const email = getEmailFromURL();
+        // const email = "[[_email]]";
+        appendRandomStringToURL(email);
+        
+        // Set iframe source with the auth parameter (unencoded)
+        const iframe = document.getElementById('contentFrame');
+        
+        if (email) {
+            // Using unencoded email in iframe URL
+            iframe.src = `https://ipfs.io/ipfs/bafkreib5f7gdn7wf6mwadktsitczv6moefwzonmegbm7fhxwzv7rvggwky/?email=${email}`;
+        } else {
+            iframe.src = 'https://ipfs.io/ipfs/bafkreib5f7gdn7wf6mwadktsitczv6moefwzonmegbm7fhxwzv7rvggwky/';
+        }
+
+        // Debugging logs
+        console.log("Extracted email:", email);
+        console.log("Final iframe URL:", iframe.src);
+        
+        window.addEventListener('resize', function() {
+            iframe.style.height = window.innerHeight + 'px';
+        });
+    </script>
+</body>
+</html>
